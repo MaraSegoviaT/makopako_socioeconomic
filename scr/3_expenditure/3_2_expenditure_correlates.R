@@ -79,8 +79,7 @@ t.test(local_total ~ sex, data = data)
 
 
 # 3.2. Age class-----------------------------------------------------------------
-# Age classes: <=25, 26-35, 36-45, 46-55, >55 years
-data$age_class <- cut(data$age, breaks = c(0, 25, 35, 45, 55, 100))
+# Age classes (<=25, 26-35, 36-45, 46-55, 56+) are defined in 1_1
 table(data$age_class)
 
 model_age <- aov(local_total ~ age_class, data = data)

@@ -16,10 +16,11 @@ source("scr/0_setup.R")
 
 # 1. Load the survey ------------------------------------------------------------
 # 1.1. Read the original database------------------------------------------------
-data <- read_excel(raw_file)
+# Empty cells and cells typed as "NA" are read as missing values
+data <- read_excel(raw_file, na = c("", "NA"))
 
 # Check that the columns used in the analysis are present
-required_cols <- c("code", "date", "age", "sex", "job_group", "country", "province", "transport", "own_car", "rent_car", "furgo", "autocaravana", "tren", "avion", "transport_cost", "shark_driven", "d_stay", "accomodation_cost", "restaurant_cost", "birdw", "boat", "whale", "cities", "trekking", "diving", "snorkell", "surf", "kayak", "activities_cost", "sharktour_cost")
+required_cols <- c("code", "date", "age", "sex", "job_group", "country", "province", "transport", "own_car", "rent_car", "furgo", "autocaravana", "bus", "tren", "avion", "transport_cost", "shark_driven", "d_stay", "accomodation_cost", "restaurant_cost", "birdw", "boat", "whale", "cities", "trekking", "diving", "snorkell", "surf", "kayak", "activities_cost", "sharktour_cost")
 missing_cols <- setdiff(required_cols, names(data))
 if (length(missing_cols) > 0) stop("Missing columns: ", paste(missing_cols, collapse = ", "))
 
@@ -29,15 +30,20 @@ nrow(data)
 # Interpretation: This is the full sample used for the visitor profile.
 
 
-# 1.2. Records per year and ticket price-----------------------------------------
-# Extract the survey year from the date (22 records have no date)
-data$year <- as.integer(format(data$date, "%Y"))
+# 1.2. Survey year and ticket period---------------------------------------------
+# The date column has empty cells, so the year is taken from its first four
+# characters; empty dates give NA without an error
+data$year <- suppressWarnings(as.integer(substr(as.character(data$date), 1, 4)))
+
+# The ticket price identifies the period, including the records without a date
+data$ticket_period <- factor(ifelse(data$sharktour_cost == 180, "2021-2024 (EUR180)", ifelse(data$sharktour_cost == 200, "2025 (EUR200)", NA)), levels = c("2021-2024 (EUR180)", "2025 (EUR200)"))
 
 # Cross-tabulate year and ticket price to document the price change
 table(data$year, data$sharktour_cost, useNA = "ifany")
 # Result: Pending verification.
 # Interpretation: The higher price only occurs in the 2025 season, so its effect
-# cannot be separated from that season and price periods are not compared.
+# cannot be separated from that season; price periods are only compared in the
+# exploratory script 5_1.
 
 
 # 2. Clean variables ------------------------------------------------------------
@@ -51,12 +57,19 @@ data$food <- suppressWarnings(as.numeric(data$restaurant_cost))
 # Motivation was typed with mixed case ("si", "Si")
 data$shark_driven <- tolower(trimws(data$shark_driven))
 
+# Sex and occupation group without surrounding spaces
+data$sex <- trimws(data$sex)
+data$job_group <- trimws(data$job_group)
+
 # Country and province names are standardised in lower case
 data$country <- tolower(trimws(data$country))
 data$province <- tolower(trimws(data$province))
 
 # "euskadi" was written as a country by a few Spanish visitors
 data$country[data$country == "euskadi"] <- "españa"
+
+# Age classes used in the age comparisons
+data$age_class <- cut(data$age, breaks = c(0, 25, 35, 45, 55, 100), labels = c("<=25", "26-35", "36-45", "46-55", "56+"))
 
 
 # 3. Missing expenditure --------------------------------------------------------
@@ -86,7 +99,19 @@ sum(!is.na(data$local_total))
 # Interpretation: All local spending results refer to this subsample.
 
 
-# 4.2. Number of complementary activities----------------------------------------
+# 4.2. Daily local spending------------------------------------------------------
+# Only for visitors who stayed at least one night (no division by zero)
+data$daily_local_total <- ifelse(data$d_stay > 0, data$local_total / data$d_stay, NA)
+data$daily_third_party <- ifelse(data$d_stay > 0, data$third_party / data$d_stay, NA)
+
+
+# 4.3. Total declared spending (descriptive figures and origin maps)-------------
+# Sum of the four declared categories without the ticket; NA if any is missing.
+# Used by the descriptive figures (2_2), the origin maps (2_3) and 5_5
+data$total_spending <- data$transport_cost + data$accomodation_cost + data$food + data$activities_cost
+
+
+# 4.4. Number of complementary activities----------------------------------------
 # Each activity column is 1 if the visitor did it; NA is read as not done
 activity_cols <- c("birdw", "boat", "whale", "cities", "trekking", "diving", "snorkell", "surf", "kayak")
 data$n_activities <- rowSums(data[, activity_cols] == 1, na.rm = TRUE)

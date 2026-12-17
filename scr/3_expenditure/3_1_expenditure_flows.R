@@ -54,6 +54,15 @@ round(100 * mean(data$third_party == 0, na.rm = TRUE), 1)
 # Interpretation: At least a quarter of visitors only paid for the tour.
 
 
+# 1.4. Daily local spending------------------------------------------------------
+# Visitors with complete local data who stayed at least one night
+daily <- data$daily_local_total[!is.na(data$daily_local_total)]
+round(c(n = length(daily), mean = mean(daily), sd = sd(daily), median = median(daily)), 2)
+# Result: Pending verification.
+# Interpretation: Spending per day of stay, used to compare with destinations
+# where visitors stay longer.
+
+
 # 2. Local retention ------------------------------------------------------------
 # 2.1. Transport share of estimated trip expenditure-----------------------------
 # Ratio of mean transport to the sum of mean transport and mean local spending,
@@ -78,3 +87,16 @@ round(100 * mean(data$transport_rec[both]) / (mean(data$transport_rec[both]) + m
 # Result: Pending verification.
 # Interpretation: If close to 2.1, the retention estimate does not depend on
 # mixing subsamples.
+
+
+# 2.3. Declared vs. reconstructed transport costs (sensitivity)------------------
+# Leakage among visitors with a declared cost and among those with a
+# reconstructed cost, both restricted to visitors with complete local data
+declared <- !is.na(data$transport_cost) & !is.na(data$local_total)
+imputed <- data$tc_imputed & !is.na(data$local_total)
+
+round(c(n_declared = sum(declared), leakage_declared = 100 * mean(data$transport_cost[declared]) / (mean(data$transport_cost[declared]) + mean(data$local_total[declared])), n_imputed = sum(imputed), leakage_imputed = 100 * mean(data$transport_rec[imputed]) / (mean(data$transport_rec[imputed]) + mean(data$local_total[imputed]))), 1)
+# Result: Pending verification.
+# Interpretation: Declarants include more international visitors with expensive
+# journeys, so their leakage is expected to be higher; reconstructed costs bring
+# in short domestic car journeys.
