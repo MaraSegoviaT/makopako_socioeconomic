@@ -1,0 +1,22 @@
+# R history and session files
+.Rhistory
+.Rapp.history
+.RData
+.RDataTmp
+.Ruserdata
+
+# RStudio files
+.Rproj.user/
+
+# R environment variables
+.Renviron
+.env
+
+# Confidential data and generated files (kept in Dropbox, never committed)
+input/
+temp/
+output/
+*.xlsx
+*.xls
+*.csv
+*.rds
