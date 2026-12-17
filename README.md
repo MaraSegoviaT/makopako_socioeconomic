@@ -1,30 +1,82 @@
 # makopako_socioeconomic
 
-Socioeconomic assessment of pelagic shark ecotourism in northern Spain, using 2021–2025
-visitor questionnaires from the operator Mako Pako (Bermeo, Basque Country).
+Socioeconomic assessment of pelagic shark ecotourism in northern Spain, based on visitor
+questionnaires collected between 2021 and 2025 by the blue shark (*Prionace glauca*) encounter
+operator Mako Pako (Bermeo, Basque Country).
 Analysis code for Segovia, Cruz & Barría (2026), *Blue sharks, blue economy*.
 
 ## Data
 
-The survey database (`socioeconomic_data_makopako.xlsx`) is **not** stored in this repository.
-It is kept in the project Dropbox folder (`MakoPako/socioeconomic_makopako`) with this structure:
+The survey database (`socioeconomic_data_makopako.xlsx`, one row per visitor questionnaire) is
+**not** stored in this repository. It is kept in the project Dropbox folder
+(`MakoPako/socioeconomic_makopako`) with this structure:
 
 - `input/`: original survey database (never modified).
-- `temp/`: intermediate files written by the scripts.
-- `output/`: tables for the manuscript.
+- `temp/`: intermediate files written by the scripts (`.rds`).
+- `output/`: tables for the manuscript (`.csv`).
 
-Set your computer in `scr/0_setup.R` before running any script. Run the scripts from the
-repository root (e.g. an RStudio project in this folder), in numerical order.
+## How to run
 
-## Scripts
+1. Set your computer (`pc` or `irta`) in `scr/0_setup.R`.
+2. Open this folder as an RStudio project, so scripts run from the repository root.
+3. Run the scripts in numerical order. Scripts `2_*` to `4_*` read the files written by `1_*`.
 
-- `scr/0_setup.R`: computer, data paths and folders.
-- `scr/1_data_groom/1_1_clean_survey.R`: cleans the survey, treats undeclared costs as missing and builds the expenditure flows.
-- `scr/1_data_groom/1_2_impute_transport.R`: reconstructs missing transport costs from comparable origin–mode journeys.
-- `scr/2_visitor_profile/2_1_visitor_profile.R`: visitor profile (occupation, sex, age, origin, stay).
-- `scr/3_expenditure/3_1_expenditure_flows.R`: Table 1 and local retention.
-- `scr/3_expenditure/3_2_expenditure_correlates.R`: length of stay, origin, sex, age, motivation and activities.
-- `scr/4_shark_value/4_1_living_shark_value.R`: value of a living blue shark vs. its first-sale value.
+Packages: `readxl`, `dplyr`.
+
+## Analysis workflow
+
+### Expenditure flows
+
+Visitor spending is split into three flows:
+
+- **A. Transport**: paid mostly to operators outside the destination; treated as external leakage.
+- **B. Local third-party spending**: accommodation + food + complementary activities.
+- **C. Operator revenue**: the Mako Pako tour ticket (€180 up to 2024, €200 in 2025).
+
+Locally retained spending is B + C. Undeclared costs are treated as missing, not as zero, so
+local spending is only computed for visitors with both accommodation and food declared.
+Monetary values are reported with two decimals.
+
+### Scripts
+
+**`scr/0_setup.R`**: selects the computer, sets the Dropbox paths and creates `temp/` and
+`output/` if needed. Every script sources it at the top.
+
+**`scr/1_data_groom/1_1_clean_survey.R`**: reads the original database and checks the required
+columns. Converts text answers to numbers (age, restaurant cost; `"-"` becomes `NA`), harmonises
+country, province and motivation answers, extracts the survey year and documents the ticket
+price per year. Counts undeclared costs per category, then builds the third-party (B) and
+locally retained (B + C) spending and the number of complementary activities per visitor.
+Writes `temp/survey_clean.rds`.
+
+**`scr/1_data_groom/1_2_impute_transport.R`**: assigns one transport mode per visitor (air,
+train, car or other) and reconstructs missing transport costs from the median observed cost of
+comparable journeys: same province and mode for domestic car and air journeys, and four
+homogeneous international combinations (Germany by car or air, Switzerland by air, United
+Kingdom by air). Train journeys are not imputed. Writes `temp/survey_transport.rds`.
+
+**`scr/2_visitor_profile/2_1_visitor_profile.R`**: describes the sample: share of students
+(with 95% CI), sex, age, country and Spanish province of origin, length of stay and share of
+visitors without an overnight stay.
+
+**`scr/3_expenditure/3_1_expenditure_flows.R`**: builds Table 1 (mean, median and n for each
+spending category and flow) and saves it to `output/table1_expenditure.csv`. Computes the share
+of visitors who spent nothing locally besides the ticket, and the transport share of estimated
+trip expenditure (leakage vs. local retention), with a sensitivity check restricted to visitors
+with both values.
+
+**`scr/3_expenditure/3_2_expenditure_correlates.R`**: tests what is associated with local
+spending: length of stay (Pearson correlation and linear regression, also for third-party
+spending only), origin (Mann–Whitney test, international vs. domestic), sex (Welch's t-test),
+age class (one-way ANOVA), shark as main motivation (Welch's t-test) and number of complementary
+activities (linear regression). The stay and activity regressions are repeated without the
+single most extreme record (56-day stay, €20,000 accommodation).
+
+**`scr/4_shark_value/4_1_living_shark_value.R`**: compares the gross local spending generated by
+one full trip (8 passengers) with the gross first-sale value of one blue shark in a
+maximum-value scenario: the largest shark in the Vigo landings sample (77 kg) sold at the
+highest 2025 first-sale price at the Vigo fish market (€6.30 kg⁻¹, 11 July 2025), with fins
+(6.5% of round mass) valued at €16 kg⁻¹. Saves the ratios to `output/shark_value_ratios.csv`.
 
 ## Working rules
 
