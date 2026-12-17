@@ -37,7 +37,9 @@ country_map <- data %>%
   mutate(pct = n / sum(n) * 100)
 
 print(country_map %>% arrange(desc(n)), n = 30)
-# Result: Pending verification.
+# Result: 26 origins: Spain 1,084 (79.4%), Germany 91 (6.7%), France 60 (4.4%),
+# no country 45 (3.3%), Switzerland 22 (1.6%), UK 12 (0.9%); mean total declared
+# spending ranges from €322 (Spain) to €1,929 (Germany) and €3,022 (USA, n = 5).
 # Interpretation: Spain dominates; it is removed from the world and Europe maps
 # so that foreign origins remain visible.
 
@@ -52,6 +54,8 @@ world_centroids <- world %>%
 # Countries without a matching map region are dropped from the maps
 map_countries <- country_map %>% inner_join(world_centroids, by = c("country_clean" = "region"))
 setdiff(country_map$country_clean, map_countries$country_clean)
+# Result: Every country matches a map region; only the 45 visitors without a
+# country are not drawn.
 
 # Foreign countries only
 map_countries_intl <- map_countries %>% filter(country_clean != "spain")
@@ -60,7 +64,7 @@ map_countries_intl <- map_countries %>% filter(country_clean != "spain")
 # 2. World maps -----------------------------------------------------------------
 # 2.1. Number of visitors, all countries-----------------------------------------
 bubble_map_n <- ggplot() +
-  geom_map(data = world, map = world, aes(x = long, y = lat, map_id = region), fill = "grey90", color = "white") +
+  geom_polygon(data = world, aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
   geom_point(data = map_countries, aes(x = long, y = lat, size = n, color = mean_spending), alpha = 0.7) +
   scale_size(range = c(2, 12), name = "Number of visitors") +
   scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
@@ -73,7 +77,7 @@ ggsave(paste(output_data, "bubble_map_total.jpg", sep = "/"), plot = bubble_map_
 
 # 2.2. Share of visitors, excluding Spain (Fig. S2, top)-------------------------
 bubble_map_prop <- ggplot() +
-  geom_map(data = world, map = world, aes(x = long, y = lat, map_id = region), fill = "grey90", color = "white") +
+  geom_polygon(data = world, aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
   geom_point(data = map_countries_intl, aes(x = long, y = lat, size = pct, color = mean_spending), alpha = 0.7) +
   scale_size(range = c(2, 12), name = "% of visitors") +
   scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
@@ -93,7 +97,7 @@ europe_countries <- c("france", "germany", "italy", "portugal", "netherlands", "
 map_europe <- map_countries_intl %>% filter(country_clean %in% europe_countries)
 
 bubble_map_europe <- ggplot() +
-  geom_map(data = world, map = world, aes(x = long, y = lat, map_id = region), fill = "grey90", color = "white") +
+  geom_polygon(data = world, aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
   geom_point(data = map_europe, aes(x = long, y = lat, size = pct, color = mean_spending), alpha = 0.7) +
   scale_size(range = c(2, 12), name = "% of visitors") +
   scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
@@ -119,7 +123,7 @@ spain_provinces <- data %>%
 
 # 4.2. Province centroids--------------------------------------------------------
 # Approximate coordinates of the provinces shown on the map
-spain_centroids <- data.frame(province = c("bizkaia", "gipuzkoa", "araba", "madrid", "barcelona", "valencia", "sevilla", "zaragoza", "malaga", "coruna", "pontevedra"), long = c(-2.93, -1.98, -2.67, -3.70, 2.17, -0.38, -5.99, -0.88, -4.42, -8.41, -8.64), lat = c(43.26, 43.32, 42.85, 40.42, 41.38, 39.47, 37.39, 41.65, 36.72, 43.36, 42.43))
+spain_centroids <- data.frame(province = c("bizkaia", "gipuzkoa", "araba", "madrid", "barcelona", "valencia", "sevilla", "zaragoza", "malaga", "a coruña", "pontevedra"), long = c(-2.93, -1.98, -2.67, -3.70, 2.17, -0.38, -5.99, -0.88, -4.42, -8.41, -8.64), lat = c(43.26, 43.32, 42.85, 40.42, 41.38, 39.47, 37.39, 41.65, 36.72, 43.36, 42.43))
 
 # Provinces without coordinates are not drawn
 map_spain <- spain_provinces %>% inner_join(spain_centroids, by = "province")
@@ -127,7 +131,7 @@ map_spain <- spain_provinces %>% inner_join(spain_centroids, by = "province")
 
 # 4.3. Map-----------------------------------------------------------------------
 bubble_map_spain <- ggplot() +
-  geom_map(data = world, map = world, aes(x = long, y = lat, map_id = region), fill = "grey95", color = "white") +
+  geom_polygon(data = world, aes(x = long, y = lat, group = group), fill = "grey95", color = "white") +
   coord_cartesian(xlim = c(-10, 5), ylim = c(35, 45)) +
   geom_point(data = map_spain, aes(x = long, y = lat, size = pct, color = mean_spending), alpha = 0.8) +
   scale_size(range = c(3, 10), name = "% of visitors") +
