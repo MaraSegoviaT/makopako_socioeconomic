@@ -1,21 +1,15 @@
 #--------------------------------------------------------------------------------
-# 0_setup.R  Project setup: computer, data paths and folders
+# 0_setup.R  Project setup: data paths and folders
 #--------------------------------------------------------------------------------
 # Scripts run from the repository root (RStudio project); data paths are absolute,
 # so the working directory is not changed.
 #--------------------------------------------------------------------------------
 
-# 1. Set computer ---------------------------------------------------------------
-# Uncomment the line of the computer you are working on
-cpu <- "pc"
-#cpu <- "irta"
+# 1. Main folder ----------------------------------------------------------------
+main_dir <- "C:/Users/maras/OneDrive/Desktop/Socioeconomic"
 
-# 2. Set main data path (Dropbox folder) ----------------------------------------
-# Each computer points to the local copy of the synced project folder
-if (cpu == "pc")   main_dir <- "C:/Users/maras/Dropbox/MakoPako/socioeconomic_makopako"
-if (cpu == "irta") main_dir <- "C:/Users/msegovia/Dropbox/MakoPako/socioeconomic_makopako"
 
-# 3. Data paths -----------------------------------------------------------------
+# 2. Data paths -----------------------------------------------------------------
 # Original survey database (read only, never modified)
 input_data <- paste(main_dir, "input", sep = "/")
 raw_file <- paste(input_data, "socioeconomic_data_makopako.xlsx", sep = "/")

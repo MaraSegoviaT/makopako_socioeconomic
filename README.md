@@ -8,18 +8,19 @@ Analysis code for Segovia, Cruz & Barría (2026), *Blue sharks, blue economy*.
 ## Data
 
 The survey database (`socioeconomic_data_makopako.xlsx`, one row per visitor questionnaire) is
-**not** stored in this repository. It is kept in the project Dropbox folder
-(`MakoPako/socioeconomic_makopako`) with this structure:
+confidential and is **not** stored in this repository. The working folder
+(`C:/Users/maras/OneDrive/Desktop/Socioeconomic`, set in `scr/0_setup.R`) has this structure:
 
 - `input/`: original survey database (never modified).
 - `temp/`: intermediate files written by the scripts (`.rds`).
-- `output/`: tables for the manuscript (`.csv`).
+- `output/`: tables and maps for the manuscript.
+
+These folders are excluded from version control (`.gitignore`).
 
 ## How to run
 
-1. Set your computer (`pc` or `irta`) in `scr/0_setup.R`.
-2. Open this folder as an RStudio project, so scripts run from the repository root.
-3. Run `1_1` and `1_2` first; all other scripts read the files they write to `temp/`.
+1. Open this folder as an RStudio project, so scripts run from the repository root.
+2. Run `1_1` and `1_2` first; all other scripts read the files they write to `temp/`.
 
 Packages: `readxl`, `dplyr`, `tidyr`, `ggplot2`, `maps`, `broom`.
 
