@@ -122,17 +122,28 @@ spain_provinces <- data %>%
 
 
 # 4.2. Province centroids--------------------------------------------------------
-# Approximate coordinates of the provinces shown on the map
-spain_centroids <- data.frame(province = c("bizkaia", "gipuzkoa", "araba", "madrid", "barcelona", "valencia", "sevilla", "zaragoza", "malaga", "a coruña", "pontevedra"), long = c(-2.93, -1.98, -2.67, -3.70, 2.17, -0.38, -5.99, -0.88, -4.42, -8.41, -8.64), lat = c(43.26, 43.32, 42.85, 40.42, 41.38, 39.47, 37.39, 41.65, 36.72, 43.36, 42.43))
+# Approximate coordinates of each provincial capital ("zomora" = Zamora, as typed)
+spain_centroids <- data.frame(
+  province = c("madrid", "bizkaia", "barcelona", "gipuzkoa", "araba", "navarra", "asturias", "zaragoza", "baleares", "valencia", "burgos", "murcia", "cantabria", "la_rioja", "alicante", "toledo", "a coruña", "girona", "malaga", "las_palmas", "teruel", "pontevedra", "leon", "cadiz", "tarragona", "sevilla", "caceres", "avila", "santa_cruz_de_tenerife", "palencia", "granada", "huesca", "guadalajara", "salamanca", "lleida", "ciudad real", "valladolid", "ourense", "almeria", "castellon", "segovia", "jaen", "cordoba", "soria", "albacete", "zomora", "cuenca", "badajoz"),
+  long = c(-3.70, -2.93, 2.17, -1.98, -2.67, -1.64, -5.85, -0.88, 2.65, -0.38, -3.70, -1.13, -3.81, -2.45, -0.48, -4.02, -8.41, 2.82, -4.42, -15.43, -1.11, -8.64, -5.57, -6.29, 1.25, -5.99, -6.37, -4.70, -16.25, -4.53, -3.60, -0.41, -3.17, -5.66, 0.62, -3.93, -4.72, -7.86, -2.46, -0.04, -4.12, -3.79, -4.78, -2.46, -1.86, -5.75, -2.13, -6.97),
+  lat = c(40.42, 43.26, 41.38, 43.32, 42.85, 42.82, 43.36, 41.65, 39.57, 39.47, 42.34, 37.99, 43.46, 42.47, 38.35, 39.86, 43.36, 41.98, 36.72, 28.10, 40.34, 42.43, 42.60, 36.53, 41.12, 37.39, 39.47, 40.66, 28.47, 42.01, 37.18, 42.14, 40.63, 40.97, 41.62, 38.99, 41.65, 42.34, 36.84, 39.99, 40.95, 37.78, 37.89, 41.76, 38.99, 41.50, 40.07, 38.88)
+)
 
-# Provinces without coordinates are not drawn
+# Join coordinates to the provinces
 map_spain <- spain_provinces %>% inner_join(spain_centroids, by = "province")
+
+# Answers that cannot be placed (regions, unclear or wrong provinces)
+spain_provinces %>% filter(!province %in% spain_centroids$province)
+# Result: Pending verification.
+# Interpretation: Expect only regions written instead of provinces (pais_vasco,
+# galicia, canarias, castilla y león), "calencia" and one German region typed
+# as a Spanish province; they are counted in the percentages but not drawn.
 
 
 # 4.3. Map-----------------------------------------------------------------------
 bubble_map_spain <- ggplot() +
   geom_polygon(data = world, aes(x = long, y = lat, group = group), fill = "grey95", color = "white") +
-  coord_cartesian(xlim = c(-10, 5), ylim = c(35, 45)) +
+  coord_cartesian(xlim = c(-18.5, 5), ylim = c(27.5, 44.5)) +
   geom_point(data = map_spain, aes(x = long, y = lat, size = pct, color = mean_spending), alpha = 0.8) +
   scale_size(range = c(3, 10), name = "% of visitors") +
   scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
