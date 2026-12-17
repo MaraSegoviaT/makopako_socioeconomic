@@ -57,8 +57,8 @@ round(100 * head(country_counts, 5) / nrow(data), 1)
 # 3.2. Spanish provinces---------------------------------------------------------
 province_counts <- sort(table(data$province[data$country %in% "españa"]), decreasing = TRUE)
 head(province_counts, 5)
-# Result: Pending verification (after merging spelling variants in 1_1, expect
-# Bizkaia 199, Madrid 177, Barcelona 141 and Gipuzkoa 112).
+# Result: Bizkaia 199, Madrid 177, Barcelona 141, Gipuzkoa 112 and Araba 47
+# (spelling variants merged in 1_1).
 # Interpretation: Visitors come both from the local province and from large cities.
 
 
