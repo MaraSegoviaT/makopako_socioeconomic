@@ -26,7 +26,7 @@ if (length(missing_cols) > 0) stop("Missing columns: ", paste(missing_cols, coll
 
 # One row should be one questionnaire
 nrow(data)
-# Result: Pending verification.
+# Result: 1,366 questionnaires.
 # Interpretation: This is the full sample used for the visitor profile.
 
 
@@ -40,7 +40,8 @@ data$ticket_period <- factor(ifelse(data$sharktour_cost == 180, "2021-2024 (EUR1
 
 # Cross-tabulate year and ticket price to document the price change
 table(data$year, data$sharktour_cost, useNA = "ifany")
-# Result: Pending verification.
+# Result: 386, 298, 311 and 187 records in 2021-2024 at €180; 162 in 2025 and
+# 22 undated records at €200.
 # Interpretation: The higher price only occurs in the 2025 season, so its effect
 # cannot be separated from that season; price periods are only compared in the
 # exploratory script 5_1.
@@ -79,7 +80,8 @@ n_total <- nrow(data)
 missing_costs <- data.frame(category = c("transport", "accommodation", "food", "activities"), n_missing = c(sum(is.na(data$transport_cost)), sum(is.na(data$accomodation_cost)), sum(is.na(data$food)), sum(is.na(data$activities_cost))))
 missing_costs$pct_missing <- round(100 * missing_costs$n_missing / n_total, 1)
 print(missing_costs)
-# Result: Pending verification.
+# Result: Undeclared costs: transport 853 (62.4%), accommodation 264 (19.3%),
+# food 258 (18.9%), activities 0.
 # Interpretation: Means are conditional on declarants, so n differs by category.
 # Activity zeros are kept as non-participation.
 
@@ -95,7 +97,7 @@ data$local_total <- data$third_party + data$sharktour_cost
 
 # Number of respondents in the local spending analyses
 sum(!is.na(data$local_total))
-# Result: Pending verification.
+# Result: 1,054 visitors with complete local spending.
 # Interpretation: All local spending results refer to this subsample.
 
 
