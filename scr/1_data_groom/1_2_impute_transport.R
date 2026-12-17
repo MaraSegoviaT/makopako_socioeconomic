@@ -71,7 +71,8 @@ zone_medians <- donors_car %>%
   summarise(n_donors = n(), median_tc = median(transport_cost), mean_tc = round(mean(transport_cost), 1), q25_tc = quantile(transport_cost, 0.25), q75_tc = quantile(transport_cost, 0.75), .groups = "drop")
 
 print(zone_medians)
-# Result: Pending verification.
+# Result: Zone medians €20 (Basque Country, 54 donors), €100 (north + Madrid,
+# 178 donors) and €100 (south + Levante, 28 donors).
 # Interpretation: Medians are used because declared costs are right-skewed. The
 # medians are consistent with shared-car travel at the official vehicle cost of
 # €0.26 km⁻¹ (BOE-A-2023-16474).
@@ -89,7 +90,8 @@ data$tc_imputed[fill_car] <- TRUE
 
 # Number of reconstructed costs by zone
 table(data$distance_zone[fill_car])
-# Result: Pending verification.
+# Result: 538 reconstructed costs (204 Basque Country, 280 north + Madrid, 54
+# south + Levante).
 # Interpretation: Car-only nationals are the largest group with missing costs,
 # because driving is rarely perceived as a separate expense.
 
@@ -105,7 +107,7 @@ donors_avion_car <- data$transport_cost[(data$is_national & data$avion_car & dat
 median_avion_car <- median(donors_avion_car)
 
 c(n_avion_only = length(donors_avion_only), median_avion_only = median_avion_only, n_avion_car = length(donors_avion_car), median_avion_car = median_avion_car)
-# Result: Pending verification.
+# Result: Air only €150 (20 donors); air + car €115 (28 donors).
 # Interpretation: These visitors mostly come from distant provinces and islands.
 
 
@@ -121,7 +123,7 @@ data$transport_rec[fill_avion_car] <- median_avion_car
 data$tc_imputed[fill_avion_car] <- TRUE
 
 c(avion_only = sum(fill_avion_only), avion_car = sum(fill_avion_car))
-# Result: Pending verification.
+# Result: 9 air-only and 21 air + car costs reconstructed.
 # Interpretation: Air + train combinations are left missing (too few donors).
 
 
@@ -147,7 +149,7 @@ sel_uk_av <- (!data$is_national & data$country == "uk" & data$has_avion) %in% TR
 median_uk_av <- median(data$transport_cost[sel_uk_av & data$transport_cost > 0], na.rm = TRUE)
 
 c(de_car = median_de_car, de_av = median_de_av, ch_av = median_ch_av, uk_av = median_uk_av)
-# Result: Pending verification.
+# Result: Germany car €295, Germany air €550, Switzerland air €550, UK air €264.
 # Interpretation: Only these four combinations have enough same-country,
 # same-mode donors. France car (3 donors), Belgium car (1) and Switzerland car
 # (0) are not imputed.
@@ -174,6 +176,8 @@ data$transport_rec[fill_uk_av] <- median_uk_av
 data$tc_imputed[fill_de_car | fill_de_av | fill_ch_av | fill_uk_av] <- TRUE
 
 c(de_car = sum(fill_de_car), de_av = sum(fill_de_av), ch_av = sum(fill_ch_av), uk_av = sum(fill_uk_av))
+# Result: 8 Germany car, 11 Germany air, 2 Switzerland air and 1 UK air costs
+# reconstructed (22 in total).
 
 
 # 5. Check the reconstruction ---------------------------------------------------
@@ -187,7 +191,9 @@ c(declared = n_declared, reconstructed = n_reconstructed, with_cost = n_with_cos
 table(national = data$is_national[is.na(data$transport_rec)])
 
 summary(data$transport_rec)
-# Result: Pending verification.
+# Result: 513 declared + 590 reconstructed = 1,103 visitors with a transport
+# cost; 263 still missing (132 national, 131 international). Mean €141.8,
+# median €100.
 # Interpretation: These numbers are reported in Methods (declared,
 # reconstructed and total with a cost) and Table 1 (mean and median transport).
 # Remaining missing costs are nationals without a declared mode and
