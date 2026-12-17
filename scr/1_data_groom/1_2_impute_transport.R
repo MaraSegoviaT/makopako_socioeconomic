@@ -10,8 +10,8 @@
 #   - National air visitors: air-only and air + car medians.
 #   - International: Germany car-only, Germany air, Switzerland air-only and
 #     United Kingdom air, using same-country same-mode donors.
-# Not imputed: national train or bus journeys, nationals without a declared mode
-# (see 1_3 for that sensitivity), and international visitors without enough
+# Not imputed: national train or bus journeys, nationals without a declared mode,
+# and international visitors without enough
 # same-country same-mode donors (e.g. France car: 3 donors).
 # transport_cost keeps the declared values; transport_rec holds declared +
 # reconstructed values.

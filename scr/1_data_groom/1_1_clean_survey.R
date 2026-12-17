@@ -105,9 +105,9 @@ data$daily_local_total <- ifelse(data$d_stay > 0, data$local_total / data$d_stay
 data$daily_third_party <- ifelse(data$d_stay > 0, data$third_party / data$d_stay, NA)
 
 
-# 4.3. Total declared spending (descriptive figures and origin maps)-------------
+# 4.3. Total declared spending (origin maps)-------------------------------------
 # Sum of the four declared categories without the ticket; NA if any is missing.
-# Used by the descriptive figures (2_2), the origin maps (2_3) and 5_5
+# Used by the origin maps (2_2)
 data$total_spending <- data$transport_cost + data$accomodation_cost + data$food + data$activities_cost
 
 

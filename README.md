@@ -21,7 +21,7 @@ The survey database (`socioeconomic_data_makopako.xlsx`, one row per visitor que
 2. Open this folder as an RStudio project, so scripts run from the repository root.
 3. Run `1_1` and `1_2` first; all other scripts read the files they write to `temp/`.
 
-Packages: `readxl`, `dplyr`, `tidyr`, `ggplot2`, `scales`, `ggrepel`, `maps`, `broom`.
+Packages: `readxl`, `dplyr`, `tidyr`, `ggplot2`, `maps`, `broom`.
 
 ## Analysis workflow
 
@@ -48,7 +48,7 @@ Monetary values are reported with two decimals.
 missing) and checks the required columns. Converts text answers to numbers (age, restaurant cost),
 harmonises country, province, sex, occupation and motivation, and derives the survey year, ticket
 period and age classes. Counts undeclared costs, then builds third-party (B) and locally retained
-(B + C) spending, daily local spending, total declared spending and the number of complementary
+(B + C) spending, daily local spending, total declared spending (used in the origin maps) and the number of complementary
 activities. Writes `temp/survey_clean.rds`.
 
 **`1_data_groom/1_2_impute_transport.R`**: reconstructs missing transport costs with the median
@@ -58,20 +58,12 @@ groups with enough same-country donors (Germany car and air, Switzerland air, Un
 Keeps declared costs in `transport_cost`, declared + reconstructed in `transport_rec` and flags
 reconstructed values (`tc_imputed`). Writes `temp/survey_transport.rds`.
 
-**`1_data_groom/1_3_transport_sensitivity.R`**: sensitivity check that also gives the zone median
-to national visitors who left the transport section blank, and compares the resulting leakage with
-the main imputation.
-
 #### 2. Visitor profile
 
 **`2_visitor_profile/2_1_visitor_profile.R`**: share of students (95% CI), sex, age, country and
 Spanish province of origin, length of stay and visitors without an overnight stay.
 
-**`2_visitor_profile/2_2_profile_figures.R`**: descriptive figures (sex, occupation, age,
-complementary activities, mean spending by category, total spending and spending against length of
-stay), saved to `output/`.
-
-**`2_visitor_profile/2_3_origin_bubble_maps.R`**: bubble maps of visitor origin (world, Europe and
+**`2_visitor_profile/2_2_origin_bubble_maps.R`**: bubble maps of visitor origin (world, Europe and
 Spain; Fig. S2). Bubble size = % of visitors, colour = mean total declared spending.
 
 #### 3. Expenditure
@@ -106,10 +98,6 @@ market (€6.30 kg⁻¹, 11 July 2025), with fins (6.5% of round mass) at €16 
   activities in one model and the motivation × activities interaction.
 - **`5_exploratory/5_4_multivariate_models.R`**: joint linear models of local and third-party
   spending (stay, age, activities, country, ticket period).
-- **`5_exploratory/5_5_origin_tests.R`**: total declared spending by origin (national vs.
-  international, Bizkaia vs. rest of Spain, between foreign countries).
-- **`5_exploratory/5_6_travel_cost_model.R`**: zonal travel cost model (local, national,
-  international) and consumer surplus per visit.
 
 ## Working rules
 
