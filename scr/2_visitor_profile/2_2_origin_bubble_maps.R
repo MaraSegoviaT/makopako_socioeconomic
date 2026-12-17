@@ -134,10 +134,11 @@ map_spain <- spain_provinces %>% inner_join(spain_centroids, by = "province")
 
 # Answers that cannot be placed (regions, unclear or wrong provinces)
 spain_provinces %>% filter(!province %in% spain_centroids$province)
-# Result: Pending verification.
-# Interpretation: Expect only regions written instead of provinces (pais_vasco,
-# galicia, canarias, castilla y león), "calencia" and one German region typed
-# as a Spanish province; they are counted in the percentages but not drawn.
+# Result: 30 of 1,084 Spanish visitors cannot be placed: 23 without a province,
+# 5 regions instead of a province (canarias 2, pais_vasco, galicia, castilla y
+# león), "calencia" (1) and one German region typed as a Spanish province.
+# Interpretation: They are counted in the percentages but not drawn (2.8% of
+# Spanish visitors).
 
 
 # 4.3. Map-----------------------------------------------------------------------
