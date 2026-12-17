@@ -69,6 +69,19 @@ data$province <- tolower(trimws(data$province))
 # "euskadi" was written as a country by a few Spanish visitors
 data$country[data$country == "euskadi"] <- "españa"
 
+# Spelling variants of the same province are merged under one name; regions
+# (e.g. "pais_vasco", "galicia") are left as written. All merged names fall in
+# the same distance zone as their variants (1_2)
+data$province[data$province %in% c("vizcaya", "vizcay", "bilbao")] <- "bizkaia"
+data$province[data$province %in% c("guipuzcoa", "guipuzkoa", "guipuzcua", "huipuzcua")] <- "gipuzkoa"
+data$province[data$province %in% "alava"] <- "araba"
+data$province[data$province %in% "larioja"] <- "la_rioja"
+data$province[data$province %in% "coruña"] <- "a coruña"
+data$province[data$province %in% "lerida"] <- "lleida"
+data$province[data$province %in% c("islas_baleares", "mallorca", "ibiza")] <- "baleares"
+data$province[data$province %in% "tenerife"] <- "santa_cruz_de_tenerife"
+data$province[data$province %in% "lanzarote"] <- "las_palmas"
+
 # Age classes used in the age comparisons
 data$age_class <- cut(data$age, breaks = c(0, 25, 35, 45, 55, 100), labels = c("<=25", "26-35", "36-45", "46-55", "56+"))
 
