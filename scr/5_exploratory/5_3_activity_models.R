@@ -60,8 +60,9 @@ print(activity_effects)
 # n = 62), snorkelling (+€1,285; n = 4) and boat trips (+€371; n = 40); the rest
 # are not significant.
 # Interpretation: Nine tests without correction. Effects for activities with few
-# participants are driven by single visitors (check whether record 1145 did
-# birdwatching); surfing is the only effect backed by a reasonable sample.
+# participants are driven by single visitors: record 1145 (56 days, €20,000
+# accommodation) did birdwatching, which explains its effect. Surfing is the only
+# effect backed by a reasonable sample.
 
 
 # 2.2. All activities in one model-----------------------------------------------
