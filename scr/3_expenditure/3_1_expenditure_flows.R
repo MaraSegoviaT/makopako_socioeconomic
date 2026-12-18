@@ -32,7 +32,11 @@ table1 <- data.frame(
 table1$mean <- round(table1$mean, 2)
 table1$median <- round(table1$median, 2)
 print(table1)
-# Result: Pending verification.
+# Result: Means (medians): transport declared 205.49 (100.00; n = 513), declared +
+# reconstructed 141.83 (100.00; n = 1,103), accommodation 182.76 (60.00; n = 1,102),
+# food 81.44 (40.00; n = 1,108), activities 17.92 (0.00; n = 1,366), ticket 182.69
+# (180.00; n = 1,366), third-party 282.12 (115.00) and local total 464.76 (300.00;
+# n = 1,054).
 # Interpretation: Distributions are strongly right-skewed (means far above
 # medians), so medians are reported alongside means.
 
@@ -43,14 +47,14 @@ write.csv(table1, file, row.names = FALSE)
 # 1.2. Standard deviation of local spending--------------------------------------
 sd(data$local_total, na.rm = TRUE)
 sd(data$third_party, na.rm = TRUE)
-# Result: Pending verification.
+# Result: SD 837.10 (local total) and 836.82 (third-party).
 # Interpretation: The large SD reflects a few very high spenders.
 
 
 # 1.3. Visitors spending nothing locally besides the ticket----------------------
 # Among the 1,054 with complete local data, share with zero third-party spending
 round(100 * mean(data$third_party == 0, na.rm = TRUE), 1)
-# Result: Pending verification.
+# Result: 25.5% spent nothing locally besides the ticket.
 # Interpretation: At least a quarter of visitors only paid for the tour.
 
 
@@ -58,7 +62,7 @@ round(100 * mean(data$third_party == 0, na.rm = TRUE), 1)
 # Visitors with complete local data who stayed at least one night
 daily <- data$daily_local_total[!is.na(data$daily_local_total)]
 round(c(n = length(daily), mean = mean(daily), sd = sd(daily), median = median(daily)), 2)
-# Result: Pending verification.
+# Result: Mean 254.15 per day (SD 236.51; median 193.33; n = 854).
 # Interpretation: Spending per day of stay, used to compare with destinations
 # where visitors stay longer.
 
@@ -73,7 +77,7 @@ mean_local <- mean(data$local_total, na.rm = TRUE)
 leakage_pct <- 100 * mean_transport / (mean_transport + mean_local)
 retained_pct <- 100 - leakage_pct
 round(c(leakage = leakage_pct, retained = retained_pct), 1)
-# Result: Pending verification.
+# Result: Transport 23.4% of estimated trip expenditure; 76.6% retained locally.
 # Interpretation: Most estimated trip spending stays in the local economy. This
 # only counts transport as leakage; foreign-owned businesses are not measured.
 
@@ -84,9 +88,9 @@ round(c(leakage = leakage_pct, retained = retained_pct), 1)
 both <- !is.na(data$transport_rec) & !is.na(data$local_total)
 sum(both)
 round(100 * mean(data$transport_rec[both]) / (mean(data$transport_rec[both]) + mean(data$local_total[both])), 1)
-# Result: Pending verification.
-# Interpretation: If close to 2.1, the retention estimate does not depend on
-# mixing subsamples.
+# Result: 24.0% leakage among the 901 visitors with both values.
+# Interpretation: Close to the main estimate (23.4%), so retention does not
+# depend on combining means from different subsamples.
 
 
 # 2.3. Declared vs. reconstructed transport costs (sensitivity)------------------
@@ -96,7 +100,8 @@ declared <- !is.na(data$transport_cost) & !is.na(data$local_total)
 imputed <- data$tc_imputed & !is.na(data$local_total)
 
 round(c(n_declared = sum(declared), leakage_declared = 100 * mean(data$transport_cost[declared]) / (mean(data$transport_cost[declared]) + mean(data$local_total[declared])), n_imputed = sum(imputed), leakage_imputed = 100 * mean(data$transport_rec[imputed]) / (mean(data$transport_rec[imputed]) + mean(data$local_total[imputed]))), 1)
-# Result: Pending verification.
+# Result: 26.4% leakage among declarants (n = 466) and 19.3% among visitors with
+# a reconstructed cost (n = 435).
 # Interpretation: Declarants include more international visitors with expensive
 # journeys, so their leakage is expected to be higher; reconstructed costs bring
 # in short domestic car journeys.
