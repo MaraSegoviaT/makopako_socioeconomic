@@ -52,7 +52,7 @@ stay_data_noext <- stay_data[-extreme_row, ]
 model_stay_noext <- lm(local_total ~ d_stay, data = stay_data_noext)
 summary(model_stay_noext)
 cor(stay_data_noext$d_stay, stay_data_noext$local_total)
-# Result: Without record 1145 (56 days, €20,000 accommodation): €123.50 per
+# Result: Without record 1145 (56 days, €20,000 accommodation): €123.51 per
 # day (SE 4.75); R² = 0.40; r = 0.63.
 # Interpretation: The slope roughly halves without one record, but the
 # association remains strong; report both values.
