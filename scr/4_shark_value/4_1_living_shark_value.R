@@ -44,7 +44,8 @@ body_value <- body_kg * body_price
 shark_value <- fin_value + body_value
 
 round(c(fin_kg = fin_kg, body_kg = body_kg, fin_value = fin_value, body_value = body_value, shark_value = shark_value), 2)
-# Result: 5.01 kg of fins (€80.08) and 72.00 kg of body (€453.57); total €533.65.
+# Result: 5.0 kg of fins (5.005 kg; €80.08) and 72.0 kg of body (€453.57);
+# total €533.65.
 # These values are fixed parameters and do not depend on the survey data.
 # Interpretation: This is an upper bound: the largest landed shark at the best
 # price of the year, with fins at an export price.
@@ -60,7 +61,8 @@ spend <- c(mean_local = mean(data$local_total, na.rm = TRUE), median_local = med
 # Two decimals for reporting; trip values use the rounded values
 spend <- round(spend, 2)
 spend
-# Result: Pending verification.
+# Result: Mean €464.76 and median €300.00 (local total); mean €282.12 and median
+# €115.00 (third-party only).
 # Interpretation: The median is the conservative choice given the skew.
 
 
@@ -69,7 +71,8 @@ spend
 shark_ratios <- data.frame(measure = names(spend), spend_per_visitor = spend, trip_value = passengers * spend)
 shark_ratios$ratio <- round(shark_ratios$trip_value / shark_value, 2)
 print(shark_ratios, row.names = FALSE)
-# Result: Pending verification.
+# Result: Trip values €3,718.08, €2,400.00, €2,256.96 and €920.00, i.e. 6.97,
+# 4.50, 4.23 and 1.72 times the first-sale value of the shark.
 # Interpretation: Even in the most favourable scenario for the fishery, one trip
 # generates about seven times more local spending than one shark at first sale.
 # Assumptions: a shark is seen on every trip, all local spending is attributed to
