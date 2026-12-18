@@ -25,31 +25,34 @@ period_summary <- data %>%
   summarise(n = n(), n_local = sum(!is.na(local_total)), mean_ticket = mean(sharktour_cost), mean_local = mean(local_total, na.rm = TRUE), sd_local = sd(local_total, na.rm = TRUE), median_local = median(local_total, na.rm = TRUE), mean_third_party = mean(third_party, na.rm = TRUE), mean_daily_local = mean(daily_local_total, na.rm = TRUE), mean_stay = mean(d_stay, na.rm = TRUE), .groups = "drop")
 
 print(period_summary)
-# Result: Pending verification.
-# Interpretation: Inspect whether third-party spending fell when the ticket rose
-# (visitors compensating), keeping in mind the single-season confound.
+# Result: 1,182 visitors at €180 (915 with local spending) and 184 at €200 (139),
+# including the 22 undated records. Medians: €290 vs. €350 (local total).
+# Interpretation: Third-party spending did not fall when the ticket rose, so
+# visitors did not compensate the higher price; the single-season confound remains.
 
 
 # 2. Welch's t-tests ------------------------------------------------------------
 # 2.1. Local total spending------------------------------------------------------
 t.test(local_total ~ ticket_period, data = data)
-# Result: Pending verification.
+# Result: €450.02 vs. €561.76; Welch t = -1.95, p = 0.052.
 # Interpretation: Part of any difference is the €20 ticket itself.
 
 
 # 2.2. Third-party spending------------------------------------------------------
 t.test(third_party ~ ticket_period, data = data)
-# Result: Pending verification.
+# Result: €270.02 vs. €361.76; Welch t = -1.60, p = 0.11.
 # Interpretation: Not affected mechanically by the ticket price.
 
 
 # 2.3. Length of stay------------------------------------------------------------
 t.test(d_stay ~ ticket_period, data = data)
-# Result: Pending verification.
-# Interpretation: A change in stay would point to a different visitor mix in 2025.
+# Result: 1.80 vs. 2.77 days; Welch t = -3.83, p < 0.001.
+# Interpretation: 2025 visitors stayed almost one day longer, pointing to a
+# different visitor mix in that season.
 
 
 # 2.4. Daily local spending------------------------------------------------------
 t.test(daily_local_total ~ ticket_period, data = data)
-# Result: Pending verification.
-# Interpretation: Spending per day removes the effect of stay length.
+# Result: €256.31 vs. €241.09 per day; Welch t = 0.82, p = 0.41.
+# Interpretation: Spending per day did not change, so the higher 2025 spending
+# comes from longer stays, not from the price; length of stay drives spending.
