@@ -27,8 +27,9 @@ period_summary <- data %>%
 print(period_summary)
 # Result: 1,182 visitors at €180 (915 with local spending) and 184 at €200 (139),
 # including the 22 undated records. Medians: €290 vs. €350 (local total).
-# Interpretation: Third-party spending did not fall when the ticket rose, so
-# visitors did not compensate the higher price; the single-season confound remains.
+# Interpretation: Raw third-party spending did not fall when the ticket rose;
+# holding stay constant it is about €100 lower in 2025 (5_4), so a small
+# compensation cannot be ruled out. The single-season confound remains.
 
 
 # 2. Welch's t-tests ------------------------------------------------------------
