@@ -80,6 +80,7 @@ map_countries_intl <- map_countries %>% filter(country_clean != "spain")
 # 2.1. Number of visitors, all countries-----------------------------------------
 bubble_map_n <- ggplot() +
   geom_polygon(data = world %>% filter(region != "Antarctica"), aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
+  coord_quickmap(ylim = c(-56, 84)) +
   geom_point(data = map_countries, aes(x = long, y = lat, size = n, color = mean_spending), alpha = 0.7) +
   scale_size(range = c(2, 12), name = "Number of visitors") +
   scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
@@ -87,12 +88,13 @@ bubble_map_n <- ggplot() +
   labs(title = "Origin of visitors (bubble size = number of visitors, colour = mean spending)", x = "", y = "")
 
 print(bubble_map_n)
-ggsave(paste(output_data, "bubble_map_total.jpg", sep = "/"), plot = bubble_map_n, width = 10, height = 6, dpi = 300)
+ggsave(paste(output_data, "bubble_map_total.jpg", sep = "/"), plot = bubble_map_n, width = 10, height = 5, dpi = 300)
 
 
 # 2.2. Share of visitors, excluding Spain (Fig. S2, top)-------------------------
 bubble_map_prop <- ggplot() +
   geom_polygon(data = world %>% filter(region != "Antarctica"), aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
+  coord_quickmap(ylim = c(-56, 84)) +
   geom_point(data = map_countries_intl, aes(x = long, y = lat, size = pct, color = mean_spending), alpha = 0.7) +
   scale_size(range = c(2, 12), name = "% of visitors") +
   scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
@@ -100,7 +102,7 @@ bubble_map_prop <- ggplot() +
   labs(title = "Origin of visitors (% of total, colour = mean spending)", x = "", y = "")
 
 print(bubble_map_prop)
-ggsave(paste(output_data, "bubble_map_prop_sinesp.jpg", sep = "/"), plot = bubble_map_prop, width = 10, height = 6, dpi = 300)
+ggsave(paste(output_data, "bubble_map_prop_sinesp.jpg", sep = "/"), plot = bubble_map_prop, width = 10, height = 5, dpi = 300)
 # Result: Pending verification.
 # Interpretation: Foreign visitors come mainly from neighbouring European
 # countries; grey bubbles are countries where no visitor declared all four costs.
