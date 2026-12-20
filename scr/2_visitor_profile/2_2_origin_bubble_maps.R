@@ -134,7 +134,7 @@ bubble_map_europe <- ggplot() +
   scale_size(range = c(2, 12), name = "% of visitors") +
   scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)", na.value = "grey60") +
   scale_y_continuous(breaks = 180 / pi * log(tan(pi / 4 + c(40, 50, 60) * pi / 360)), labels = c(40, 50, 60)) +
-  coord_fixed(xlim = c(-12, 25), ylim = 180 / pi * log(tan(pi / 4 + c(34, 66) * pi / 360))) +
+  coord_fixed(xlim = c(-12, 25), ylim = 180 / pi * log(tan(pi / 4 + c(34, 62) * pi / 360))) +
   theme_minimal() +
   labs(title = "Origin of European visitors (% of total, colour = mean spending)", x = "", y = "")
 
@@ -211,12 +211,18 @@ ggsave(paste(output_data, "bubble_map_esp.jpg", sep = "/"), plot = bubble_map_sp
 # 5. Combined figure (Fig. S2) ---------------------------------------------------
 # 5.1. Layout--------------------------------------------------------------------
 # Spain (top left) and Europe without Spain (top right) above the world map
-# without Spain (bottom, full width); individual titles removed and panels
-# tagged a-c for the figure caption
-fig_s2 <- (bubble_map_spain + labs(title = NULL) | bubble_map_europe + labs(title = NULL)) /
-  (bubble_map_prop + labs(title = NULL)) +
-  plot_annotation(tag_levels = "a")
+# without Spain (bottom, full width); each panel gets a short title stating the
+# base of its percentages, and panels are tagged a)-c) for the figure caption
+fig_s2 <- (bubble_map_spain + labs(title = "Spain (% of Spanish visitors)") |
+             bubble_map_europe + labs(title = "Europe, excluding Spain (% of all visitors)")) /
+  (bubble_map_prop + labs(title = "World, excluding Spain (% of all visitors)")) +
+  plot_layout(heights = c(1, 1.1)) +
+  plot_annotation(tag_levels = "a", tag_suffix = ")") &
+  theme(plot.title = element_text(size = 11),
+        legend.title = element_text(size = 9),
+        legend.text = element_text(size = 8),
+        plot.margin = margin(4, 4, 4, 4))
 
 print(fig_s2)
-ggsave(paste(output_data, "fig_s2_origin_maps.png", sep = "/"), plot = fig_s2, width = 14, height = 13, dpi = 300)
+ggsave(paste(output_data, "fig_s2_origin_maps.png", sep = "/"), plot = fig_s2, width = 12, height = 9, dpi = 300, bg = "white")
 # Result: Pending verification.
