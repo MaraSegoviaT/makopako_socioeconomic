@@ -44,18 +44,33 @@ print(country_map %>% arrange(desc(n)), n = 30)
 # so that foreign origins remain visible.
 
 
-# 1.3. Country centroids---------------------------------------------------------
-# Centre of each country's bounding box in the maps package
+# 1.3. Country positions---------------------------------------------------------
+# Each country is placed at its capital city (maps::world.cities), so that
+# bubbles always fall on land; countries without a capital in the list fall
+# back to the centre of their bounding box. When a country has several capitals
+# listed, the most populated one is kept
+data(world.cities)
+capitals <- world.cities %>%
+  filter(capital == 1) %>%
+  arrange(desc(pop)) %>%
+  transmute(region = tolower(country.etc), long_cap = long, lat_cap = lat) %>%
+  distinct(region, .keep_all = TRUE)
+
 world_centroids <- world %>%
   group_by(region) %>%
   summarise(long = mean(range(long)), lat = mean(range(lat)), .groups = "drop") %>%
-  mutate(region = tolower(region))
+  mutate(region = tolower(region)) %>%
+  left_join(capitals, by = "region") %>%
+  mutate(long = coalesce(long_cap, long), lat = coalesce(lat_cap, lat)) %>%
+  select(region, long, lat)
 
 # Countries without a matching map region are dropped from the maps
 map_countries <- country_map %>% inner_join(world_centroids, by = c("country_clean" = "region"))
 setdiff(country_map$country_clean, map_countries$country_clean)
-# Result: Every country matches a map region; only the 45 visitors without a
-# country are not drawn.
+map_countries %>% select(country_clean, long, lat) %>% arrange(country_clean) %>% print(n = 30)
+# Result: All 25 countries match a map region and are placed at their capital
+# (e.g. Chile -70.6/-33.5, France 2.34/48.9, USA -77.0/38.9, Norway 10.8/59.9);
+# only the 45 visitors without a country are not drawn.
 
 # Foreign countries only
 map_countries_intl <- map_countries %>% filter(country_clean != "spain")
@@ -93,20 +108,34 @@ ggsave(paste(output_data, "bubble_map_prop_sinesp.jpg", sep = "/"), plot = bubbl
 
 # 3. Europe map (Fig. S2, bottom left) ------------------------------------------
 # 3.1. European countries excluding Spain----------------------------------------
-europe_countries <- c("france", "germany", "italy", "portugal", "netherlands", "belgium", "denmark", "norway", "switzerland", "austria", "poland", "greece")
+europe_countries <- c("france", "germany", "italy", "portugal", "netherlands", "belgium", "denmark", "norway", "switzerland", "austria", "poland", "greece", "uk")
 map_europe <- map_countries_intl %>% filter(country_clean %in% europe_countries)
 
+
+# 3.2. Mercator coordinates------------------------------------------------------
+# Mercator latitude computed by hand, so that coord_fixed clips polygons cleanly
+# (coord_map distorts polygons that cross the map limits); polar points dropped
+world_merc <- world %>%
+  filter(lat > -80, lat < 85) %>%
+  mutate(y_merc = 180 / pi * log(tan(pi / 4 + lat * pi / 360)))
+
+map_europe_merc <- map_europe %>%
+  mutate(y_merc = 180 / pi * log(tan(pi / 4 + lat * pi / 360)))
+
+
+# 3.3. Map-----------------------------------------------------------------------
 bubble_map_europe <- ggplot() +
-  geom_polygon(data = world, aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
-  geom_point(data = map_europe, aes(x = long, y = lat, size = pct, color = mean_spending), alpha = 0.7) +
+  geom_polygon(data = world_merc, aes(x = long, y = y_merc, group = group), fill = "grey90", color = "white") +
+  geom_point(data = map_europe_merc, aes(x = long, y = y_merc, size = pct, color = mean_spending), alpha = 0.7) +
   scale_size(range = c(2, 12), name = "% of visitors") +
-  scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
-  coord_cartesian(xlim = c(-12, 25), ylim = c(34, 72)) +
+  scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)", na.value = "grey60") +
+  scale_y_continuous(breaks = 180 / pi * log(tan(pi / 4 + c(40, 50, 60) * pi / 360)), labels = c(40, 50, 60)) +
+  coord_fixed(xlim = c(-12, 25), ylim = 180 / pi * log(tan(pi / 4 + c(34, 66) * pi / 360))) +
   theme_minimal() +
   labs(title = "Origin of European visitors (% of total, colour = mean spending)", x = "", y = "")
 
 print(bubble_map_europe)
-ggsave(paste(output_data, "bubble_map_europe_sinesp.jpg", sep = "/"), plot = bubble_map_europe, width = 8, height = 6, dpi = 300)
+ggsave(paste(output_data, "bubble_map_europe_sinesp.jpg", sep = "/"), plot = bubble_map_europe, width = 8, height = 7, dpi = 300)
 # Result: Pending verification.
 # Interpretation: Germany and France contribute the largest foreign shares.
 
@@ -142,12 +171,30 @@ spain_provinces %>% filter(!province %in% spain_centroids$province)
 
 
 # 4.3. Map-----------------------------------------------------------------------
+# The Canary Islands are drawn in an inset box (shifted north-east) so that the
+# map can zoom in on the Peninsula and the Balearic Islands
+canary_shift_long <- 5.0
+canary_shift_lat <- 6.9
+
+# Canary Islands outline (its own region in the maps package), shifted
+canary_outline <- world %>%
+  filter(region %in% c("Spain", "Canary Islands"), lat < 30, long < -13) %>%
+  mutate(long = long + canary_shift_long, lat = lat + canary_shift_lat)
+
+# Canary provinces, shifted the same way; the rest stay in place
+canary_prov <- c("las_palmas", "santa_cruz_de_tenerife")
+map_spain_plot <- map_spain %>%
+  mutate(long = ifelse(province %in% canary_prov, long + canary_shift_long, long),
+         lat = ifelse(province %in% canary_prov, lat + canary_shift_lat, lat))
+
 bubble_map_spain <- ggplot() +
   geom_polygon(data = world, aes(x = long, y = lat, group = group), fill = "grey95", color = "white") +
-  coord_cartesian(xlim = c(-18.5, 5), ylim = c(27.5, 44.5)) +
-  geom_point(data = map_spain, aes(x = long, y = lat, size = pct, color = mean_spending), alpha = 0.8) +
+  annotate("rect", xmin = -13.6, xmax = -8.0, ymin = 34.2, ymax = 36.6, fill = "white", color = "grey60") +
+  geom_polygon(data = canary_outline, aes(x = long, y = lat, group = group), fill = "grey95", color = "grey80") +
+  geom_point(data = map_spain_plot, aes(x = long, y = lat, size = pct, color = mean_spending), alpha = 0.8) +
+  coord_quickmap(xlim = c(-13.8, 4.6), ylim = c(34.0, 44.2)) +
   scale_size(range = c(3, 10), name = "% of visitors") +
-  scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
+  scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)", na.value = "grey60") +
   theme_minimal() +
   labs(title = "Origin of Spanish visitors (% of total, colour = mean spending)", x = "", y = "")
 
