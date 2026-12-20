@@ -22,7 +22,7 @@ These folders are excluded from version control (`.gitignore`).
 1. Open this folder as an RStudio project, so scripts run from the repository root.
 2. Run `1_1` and `1_2` first; all other scripts read the files they write to `temp/`.
 
-Packages: `readxl`, `dplyr`, `tidyr`, `ggplot2`, `maps`, `broom`.
+Packages: `readxl`, `dplyr`, `tidyr`, `ggplot2`, `maps`, `patchwork`, `broom`.
 
 ## Analysis workflow
 
@@ -65,7 +65,7 @@ reconstructed values (`tc_imputed`). Writes `temp/survey_transport.rds`.
 Spanish province of origin, length of stay and visitors without an overnight stay.
 
 **`2_visitor_profile/2_2_origin_bubble_maps.R`**: bubble maps of visitor origin (world, Europe and
-Spain; Fig. S2). Bubble size = % of visitors, colour = mean total declared spending.
+Spain), combined into a single figure (Fig. S2). Bubble size = % of visitors, colour = mean total declared spending.
 
 #### 3. Expenditure
 

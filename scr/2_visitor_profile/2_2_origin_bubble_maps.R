@@ -2,7 +2,8 @@
 # 2_2_origin_bubble_maps.R  Geographical origin of visitors (Fig. S2)
 #--------------------------------------------------------------------------------
 # Input:  temp/survey_clean.rds (output of 1_1)
-# Output: output/bubble_map_*.jpg (world, Europe and Spain)
+# Output: output/bubble_map_*.jpg (world, Europe and Spain) and
+#         output/fig_s2_origin_maps.png (the three maps combined)
 #
 # Bubble size = % of total visitors; colour = mean total declared spending
 # (transport + accommodation + food + activities, visitors who declared all four).
@@ -11,6 +12,7 @@
 library(dplyr)
 library(ggplot2)
 library(maps)
+library(patchwork)
 
 source("scr/0_setup.R")
 
@@ -204,3 +206,17 @@ print(bubble_map_spain)
 ggsave(paste(output_data, "bubble_map_esp.jpg", sep = "/"), plot = bubble_map_spain, width = 8, height = 6, dpi = 300)
 # Result: Pending verification.
 # Interpretation: Bizkaia, Madrid and Barcelona are the main Spanish origins.
+
+
+# 5. Combined figure (Fig. S2) ---------------------------------------------------
+# 5.1. Layout--------------------------------------------------------------------
+# Spain (top left) and Europe without Spain (top right) above the world map
+# without Spain (bottom, full width); individual titles removed and panels
+# tagged a-c for the figure caption
+fig_s2 <- (bubble_map_spain + labs(title = NULL) | bubble_map_europe + labs(title = NULL)) /
+  (bubble_map_prop + labs(title = NULL)) +
+  plot_annotation(tag_levels = "a")
+
+print(fig_s2)
+ggsave(paste(output_data, "fig_s2_origin_maps.png", sep = "/"), plot = fig_s2, width = 14, height = 13, dpi = 300)
+# Result: Pending verification.
