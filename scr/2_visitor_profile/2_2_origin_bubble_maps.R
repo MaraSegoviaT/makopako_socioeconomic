@@ -79,7 +79,7 @@ map_countries_intl <- map_countries %>% filter(country_clean != "spain")
 # 2. World maps -----------------------------------------------------------------
 # 2.1. Number of visitors, all countries-----------------------------------------
 bubble_map_n <- ggplot() +
-  geom_polygon(data = world, aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
+  geom_polygon(data = world %>% filter(region != "Antarctica"), aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
   geom_point(data = map_countries, aes(x = long, y = lat, size = n, color = mean_spending), alpha = 0.7) +
   scale_size(range = c(2, 12), name = "Number of visitors") +
   scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
@@ -92,7 +92,7 @@ ggsave(paste(output_data, "bubble_map_total.jpg", sep = "/"), plot = bubble_map_
 
 # 2.2. Share of visitors, excluding Spain (Fig. S2, top)-------------------------
 bubble_map_prop <- ggplot() +
-  geom_polygon(data = world, aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
+  geom_polygon(data = world %>% filter(region != "Antarctica"), aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
   geom_point(data = map_countries_intl, aes(x = long, y = lat, size = pct, color = mean_spending), alpha = 0.7) +
   scale_size(range = c(2, 12), name = "% of visitors") +
   scale_color_gradient(low = "lightblue", high = "#275C66", name = "Mean spending (€)") +
